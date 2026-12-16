@@ -1,38 +1,93 @@
 #include <iostream>
 #include <iomanip>
+#include <cstring>
 
 using namespace std;
 
 #include "bank_operation.h"
 #include "file_reader.h"
 #include "constants.h"
+#include "data_filter.h"
+#include "data_sort.h"
 
-int main()
-{
+
+void print_operation(bank_operation* item) {
+    cout << setw(2) << setfill('0') << item->date.day << "."
+        << setw(2) << setfill('0') << item->date.month << "."
+        << setw(4) << setfill('0') << item->date.year << " "
+        << setw(2) << setfill('0') << item->time.hour << ":"
+        << setw(2) << setfill('0') << item->time.minute << ":"
+        << setw(2) << setfill('0') << item->time.second << " | "
+        << item->type << " | "
+        << item->account << " | "
+        << fixed << setprecision(2) << item->sum << " | "
+        << item->purpose << endl;
+}
+
+int main() {
     setlocale(LC_ALL, "Russian");
-    cout << "Ð›Ð°Ð±Ð¾Ñ€Ð°Ñ‚Ð¾Ñ€Ð½Ð°Ñ Ñ€Ð°Ð±Ð¾Ñ‚Ð° â„–8. GIT\n";
-    cout << "Ð’Ð°Ñ€Ð¸Ð°Ð½Ñ‚ â„–7. Ð‘Ð°Ð½ÐºÐ¾Ð²ÑÐºÐ¸Ðµ Ð¾Ð¿ÐµÑ€Ð°Ñ†Ð¸Ð¸\n";
-    cout << "ÐÐ²Ñ‚Ð¾Ñ€: ÐœÐ°Ñ…Ð»Ð°Ñ‘Ð²Ð° ÐÐ»Ð¸Ð½Ð°\n";
-    cout << "Ð“Ñ€ÑƒÐ¿Ð¿Ð°: XX\n\n";
+    cout << "Ëàáîðàòîðíàÿ ðàáîòà ¹8. GIT\n";
+    cout << "Âàðèàíò ¹7. Áàíêîâñêèå îïåðàöèè\n";
+    cout << "Àâòîð: Ìàõëà¸âà Àëèíà\n";
+    cout << "Ãðóïïà: XX\n\n";
 
     bank_operation* operations[MAX_FILE_ROWS_COUNT];
-    int size;
+    int size = 0;
 
     try {
         read("data.txt", operations, size);
-        cout << "****** Ð‘Ð°Ð½ÐºÐ¾Ð²ÑÐºÐ¸Ðµ Ð¾Ð¿ÐµÑ€Ð°Ñ†Ð¸Ð¸ ******\n\n";
-        for (int i = 0; i < size; i++) {
-            cout << "Ð”Ð°Ñ‚Ð°: " << setw(2) << setfill('0') << operations[i]->date.day << "."
-                 << setw(2) << setfill('0') << operations[i]->date.month << "."
-                 << setw(4) << setfill('0') << operations[i]->date.year << " "
-                 << setw(2) << setfill('0') << operations[i]->time.hour << ":"
-                 << setw(2) << setfill('0') << operations[i]->time.minute << ":"
-                 << setw(2) << setfill('0') << operations[i]->time.second << "\n";
-            cout << "Ð’Ð¸Ð´: " << operations[i]->type << "\n";
-            cout << "Ð¡Ñ‡Ñ‘Ñ‚: " << operations[i]->account << "\n";
-            cout << "Ð¡ÑƒÐ¼Ð¼Ð°: " << fixed << setprecision(2) << operations[i]->sum << "\n";
-            cout << "ÐÐ°Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ðµ: " << operations[i]->purpose << "\n\n";
+
+        int choice = 0;
+        while (true) {
+            cout << "\n=== ÌÅÍÞ ===\n";
+            cout << "1. Âûâåñòè âñå çàïèñè\n";
+            cout << "2. Ôèëüòð: ïðèõîäíûå îïåðàöèè\n";
+            cout << "3. Ôèëüòð: îïåðàöèè çà íîÿáðü 2021\n";
+            cout << "4. Ñîðòèðîâêà\n";
+            cout << "0. Âûõîä\n";
+            cout << "Âûáîð: ";
+            cin >> choice;
+            if (choice == 0) break;
+
+            if (choice == 1) {
+                for (int i = 0; i < size; i++) print_operation(operations[i]);
+            }
+            else if (choice == 2 || choice == 3) {
+                bank_operation** filtered = nullptr;
+                int filtered_size = 0;
+                if (choice == 2)
+                    filtered = filter(operations, size, is_income, filtered_size);
+                else
+                    filtered = filter(operations, size, is_november_2021, filtered_size);
+                for (int i = 0; i < filtered_size; i++) print_operation(filtered[i]);
+                delete[] filtered;
+            }
+            else if (choice == 4) {
+                cout << "Ìåòîä: 1 — âûáîðîì, 2 — áûñòðàÿ: ";
+                int sc; cin >> sc;
+                cout << "Êðèòåðèé: 1 — ïî íàçíà÷åíèþ, 2 — ïî ñ÷¸òó/âèäó/ñóììå: ";
+                int cc; cin >> cc;
+
+                void (*sort_functions[2])(bank_operation * [], int, int(*)(bank_operation*, bank_operation*)) = {
+                    selection_sort, quick_sort
+                };
+                int (*compare_functions[2])(bank_operation*, bank_operation*) = {
+                    compare_by_purpose, compare_by_account_type_sum
+                };
+
+                if (sc >= 1 && sc <= 2 && cc >= 1 && cc <= 2) {
+                    sort_functions[sc - 1](operations, size, compare_functions[cc - 1]);
+                    cout << "Îòñîðòèðîâàíî.\n\n";
+                    for (int i = 0; i < size; i++) {
+                        print_operation(operations[i]);
+                    }
+                }
+                else {
+                    cout << "Íåâåðíûé âûáîð\n";
+                }
+            }
         }
+
         for (int i = 0; i < size; i++) delete operations[i];
     }
     catch (const char* error) {

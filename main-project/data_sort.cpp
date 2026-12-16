@@ -1,12 +1,12 @@
 #include "data_sort.h"
 #include <cstring>
 
-// 1. РџРѕ РІРѕР·СЂР°СЃС‚Р°РЅРёСЋ РЅР°Р·РЅР°С‡РµРЅРёСЏ РїР»Р°С‚РµР¶Р°
+// 1. По возрастанию назначения платежа
 int compare_by_purpose(bank_operation* a, bank_operation* b) {
     return strcmp(a->purpose, b->purpose);
 }
 
-// 2. РџРѕ РІРѕР·СЂР°СЃС‚Р°РЅРёСЋ СЃС‡С‘С‚Р°, Р·Р°С‚РµРј РїРѕ РІРѕР·СЂР°СЃС‚Р°РЅРёСЋ РІРёРґР°, Р·Р°С‚РµРј РїРѕ СѓР±С‹РІР°РЅРёСЋ СЃСѓРјРјС‹
+// 2. По возрастанию счёта, затем по возрастанию вида, затем по убыванию суммы
 int compare_by_account_type_sum(bank_operation* a, bank_operation* b) {
     int acc_cmp = strcmp(a->account, b->account);
     if (acc_cmp != 0) return acc_cmp;
@@ -19,7 +19,7 @@ int compare_by_account_type_sum(bank_operation* a, bank_operation* b) {
     return 0;
 }
 
-// РЎРѕСЂС‚РёСЂРѕРІРєР° РІС‹Р±РѕСЂРѕРј
+// Сортировка выбором
 void selection_sort(
     bank_operation* array[],
     int size,
@@ -40,7 +40,7 @@ void selection_sort(
     }
 }
 
-// Р‘С‹СЃС‚СЂР°СЏ СЃРѕСЂС‚РёСЂРѕРІРєР°
+// Быстрая сортировка
 void quick_sort_recursive(
     bank_operation* array[],
     int left,

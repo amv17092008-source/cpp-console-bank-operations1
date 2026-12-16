@@ -17,8 +17,8 @@ date convert_date(char* str) {
     return result;
 }
 
-time convert_time(char* str) {
-    time result;
+Time convert_time(char* str) {
+    Time result;
     char* context = NULL;
     char* token = strtok_s(str, ":", &context);
     result.hour = atoi(token);
@@ -34,9 +34,8 @@ void read(const char* file_name, bank_operation* array[], int& size) {
     if (file.is_open()) {
         size = 0;
         char tmp_buffer[MAX_STRING_SIZE];
-        while (!file.eof()) {
+        while (file >> tmp_buffer) {
             bank_operation* item = new bank_operation;
-            file >> tmp_buffer;
             item->date = convert_date(tmp_buffer);
             file >> tmp_buffer;
             item->time = convert_time(tmp_buffer);
@@ -48,7 +47,8 @@ void read(const char* file_name, bank_operation* array[], int& size) {
             array[size++] = item;
         }
         file.close();
-    } else {
-        throw "РћС€РёР±РєР° РѕС‚РєСЂС‹С‚РёСЏ С„Р°Р№Р»Р°";
+    }
+    else {
+        throw "Ошибка открытия файла";
     }
 }

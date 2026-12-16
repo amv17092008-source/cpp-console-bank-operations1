@@ -17,12 +17,12 @@ bank_operation** filter(
     return result;
 }
 
-// 1. ĞŸÑ€Ğ¸Ñ…Ğ¾Ğ´Ğ½Ñ‹Ğµ Ğ¾Ğ¿ĞµÑ€Ğ°Ñ†Ğ¸Ğ¸
+// 1. Ïğèõîäíûå îïåğàöèè
 bool is_income(bank_operation* element) {
-    return strcmp(element->type, "Ğ¿Ñ€Ğ¸Ñ…Ğ¾Ğ´") == 0;
+    return strcmp(element->type, "ïğèõîä") == 0;
 }
 
-// 2. ĞĞ¿ĞµÑ€Ğ°Ñ†Ğ¸Ğ¸ Ğ·Ğ° Ğ½Ğ¾ÑĞ±Ñ€ÑŒ 2021 Ğ³Ğ¾Ğ´Ğ°
+// 2. Îïåğàöèè çà íîÿáğü 2021 ãîäà
 bool is_november_2021(bank_operation* element) {
     return element->date.month == 11 && element->date.year == 2021;
 }

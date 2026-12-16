@@ -9,7 +9,7 @@ struct date {
     int year;
 };
 
-struct time {
+struct Time {
     int hour;
     int minute;
     int second;
@@ -17,7 +17,7 @@ struct time {
 
 struct bank_operation {
     date date;
-    time time;
+    Time time;
     char type[MAX_STRING_SIZE];
     char account[MAX_STRING_SIZE];
     double sum;
