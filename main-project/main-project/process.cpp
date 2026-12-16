@@ -4,10 +4,10 @@
 double process(bank_operation* array[], int size) {
     double balance = 0.0;
     for (int i = 0; i < size; i++) {
-        if (strcmp(array[i]->type, "РїСЂРёС…РѕРґ") == 0) {
+        if (strcmp(array[i]->type, "приход") == 0) {
             balance += array[i]->sum;
         }
-        else if (strcmp(array[i]->type, "СЂР°СЃС…РѕРґ") == 0) {
+        else if (strcmp(array[i]->type, "расход") == 0) {
             balance -= array[i]->sum;
         }
     }
